@@ -1,0 +1,29 @@
+# Fine-tuning settings of scripts/finetune.py.
+#
+#   python -m scripts.finetune --train my_annotations/ --output models/my-model
+#   python -m scripts.finetune --config configs/my_settings.yml --train … --output …
+#
+# Paths (--model, --train, --dev, --output) are given on the command line. Any setting below
+# can also be overridden there, e.g. --ner-steps 300 (dashes instead of underscores).
+
+# --- data
+dev_ratio: 0.15          # share of --train held out as dev when --dev is not given
+seed: 42                 # train/dev split and shuffling
+
+# --- what to train
+stages: [ner, roles]     # [ner], [roles] or [ner, roles]
+device: null             # null = GPU if available, else CPU; or cuda / cpu
+
+# --- stage 1: NER (edsnlp pipeline, ner/)
+ner:
+  steps: 600             # training steps; the duration depends mostly on this number
+  validations: 6         # dev evaluations during training (best one is kept)
+  batch_tokens: 4096     # batch size in tokens; lower it if the GPU runs out of memory
+  lr: 5.0e-5             # learning rate of the transformer
+  head_lr: 3.0e-4        # learning rate of the CRF head
+
+# --- stage 2: roles (sequence classifier, role_clf/)
+roles:
+  epochs: 3              # passes over the entities that have a role (best epoch is kept)
+  batch_size: 16         # lower it if the GPU runs out of memory
+  lr: 2.0e-5             # learning rate
